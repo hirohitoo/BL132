@@ -1,0 +1,37 @@
+#if ($1 ==0){
+#$1 = 750
+#$2 = 900
+#$3 = 100}
+
+
+ascan mono132 520 680 40 0.7; plotselect n1c5
+opt_x0=pl_xMAX-pl_xMAX/20/5*3
+opt_x1=pl_xMAX-pl_xMAX/20/5*2
+opt_x2=pl_xMAX-pl_xMAX/20/5*1
+opt_x3=pl_xMAX-pl_xMAX/20/5
+opt_x4=pl_xMAX
+opt_x5=pl_xMAX+pl_xMAX/20/5
+opt_x6=pl_xMAX+pl_xMAX/20/5*2
+opt_x7=pl_xMAX+pl_xMAX/20/5*3
+p opt_x0, opt_x1, opt_x2, opt_x3, opt_x4, opt_x5, opt_x6, opt_x7
+plotselect n1c5
+
+umv mono132 opt_x0; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum0=pl_SUM
+umv mono132 opt_x1; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum1=pl_SUM
+umv mono132 opt_x2; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum2=pl_SUM
+umv mono132 opt_x3; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum3=pl_SUM
+umv mono132 opt_x4; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum4=pl_SUM
+umv mono132 opt_x5; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum5=pl_SUM
+umv mono132 opt_x6; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum6=pl_SUM
+umv mono132 opt_x7; dmesh m1pit -20 20 20 m0pit -0.15 0.1 10 0.7
+opt_sum7=pl_SUM
+
+p opt_x0, opt_x1, opt_x2, opt_x3, opt_x4, opt_x5, opt_x6, opt_x7
+p opt_sum0, opt_sum1, opt_sum2, opt_sum3, opt_sum4, opt_sum5, opt_sum6, opt_sum7

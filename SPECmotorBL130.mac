@@ -1,0 +1,95 @@
+####################################################################################################################################
+#																   #
+# 						Undulator gap motors							   #
+#																   
+# Chad Miller Oct 2012
+# Remote ownership of the EPU must be granted before moving.
+####################################################################################################################################
+#############
+#######basic sequence to move EPU Phase from terminal command line
+# caput BL13:EPUOwnerRequest 2253334094      request ownership of EPU
+# caget BL13:EPUOwnerNode
+# caget BL13:EPUOwnerRequestNode  
+# 		"Node" and "NodeRequest" are equal as BL130LX if ownership is granted
+# caget BL13:EPUOwnerState
+# caget BL13:EPUPhase
+# caput BL13:EPUPhaseRequest 0.5
+# caput BL13:EPUOwnerRequest 0		give up ownership
+##################################################################
+
+global IP_DECIMAL
+local epu_val
+
+# bl13lx.slac.stanford.edu 
+# 134.79.38.78
+# to request ownership epics needs the decimal version of the IP address
+IP_DECIMAL = 2253334094
+
+# request ownership of EPU
+def epurequest '{
+	epics_put("BL13:EPUOwnerRequest", IP_DECIMAL)
+	while (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+		print "waiting for EPU ownership to be granted\n"
+		sleep(5)
+	} 
+	if (epics_get("BL13:EPUOwnerNode") == "BL130LX") {
+		print "-----------ownership granted--------------\n"
+		return
+	}
+}'
+
+def epurelease '{
+	epics_put("BL13:EPUOwnerRequest", 0)
+	sleep(1)
+	if (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+		print "-----------ownership released--------------\n"
+		return
+	}
+}'
+
+def EPUmot_cmd(mne, key, p1) '{
+	# read position of macro motor
+	# printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+        if (key == "position") {
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1) 
+    		if(mne == epu) { 
+			#print "epics_get for EPU called"
+			epu_val = epics_get("BL13:EPUPhase.VAL")
+			return(epu_val)
+		}
+    	}
+
+        # move macro motor
+        if (key =="start_one") {
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+    		if (mne == epu) {
+			EPUOwnerNode = epics_get("BL13:EPUOwnerNode")
+			EPUOwnerRequestNode = epics_get("BL13:EPUOwnerRequestNode")
+			#print "Node is " EPUOwnerNode
+			#print "Request Node is " EPUOwnerRequestNode
+    			if (EPUOwnerRequestNode == EPUOwnerRequestNode) {
+				epics_put("BL13:EPUPhaseRequest", p1)
+    				sleep(1)   #optional
+			} 
+			if (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+				p "bl130lx does not have EPU ownership"
+			}
+    		}
+		return
+	}
+
+    	# must return status
+     	if(key == "get_status") {
+		local mot_stat
+		# this should return 0 if motor is not moving
+		# 		     2 if motor is moving
+		#		     add bits 3, 4 (numbers 4, 8) to emulate hard limits
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+		mot_stat = epics_get("BL13:EPUPhaseStatus")
+		#print "EPU Phase Ready returned", mot_stat
+		if (mot_stat == "Stopped")
+			return 0
+		else
+			return 2	
+	}
+}'

@@ -1,0 +1,73 @@
+def chk_boowc'{
+        Boo=1
+        while(Boo>0)
+                {
+                BWC=epics_get("BOO-WC:DanDC")
+                #print(BWC)
+                if(BWC > 55) {Boo=1}
+                else{break}
+        print(BWC)
+        print("Boo-WC is high")
+        sleep(1)
+        }
+        print(BWC)
+        print("Boo-WC is low enough")
+
+}'
+
+def wait_inject'{
+    Boo=1
+    while(Boo>0)
+        {
+        if (epics_get("SPEAR:InjectState") =="No Injection"){
+                Boo=1}
+        else{
+Boo=0}
+     print(Boo)
+     print("Waiting for next injection")
+sleep(1)
+        }
+    print("SPEAR is starting injection ")  
+
+
+}'
+
+
+def chk_btm_temperature'{
+    btmtc1=epics_get("BL13-0:Bottom1Temp")
+    btmtc2=epics_get("BL13-0:Bottom2Temp")
+    if (btmtc1 > 47 || btmtc2 > 47) {
+        print("cooling down BTM")
+        sleep(60)
+        }
+    else{break}
+}'
+
+def chk_bl13_state'{
+        bl13state=epics_get("BL13:OpenState")
+        if (bl13state < 1) {
+        print("waiting to open BL13")
+        sleep(60)
+        }
+        else {break}
+}'
+
+
+def chk_spear_injection'{
+        inject=epics_get("SPEAR:InjectState")
+        if (inject > 0) {
+        print("SPEAR is injeciting")
+        sleep(1)
+        }
+        else {break}
+}'
+
+def chk_spear_state'{
+        inject=epics_get("SPEAR:State")
+        if (inject > 0) {
+        print("no beam to users")
+        sleep(1)
+        }
+        else {break}
+}'
+

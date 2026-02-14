@@ -1,0 +1,32 @@
+def search_gap '{
+inp0=$1
+inp1=$2
+inp_org=p[mono132]
+inp2=(inp0+inp1)/2
+inp3=fabs(inp1-inp0)/5
+inp4=gap_from_mono132(inp2-2*inp3)
+inp5=gap_from_mono132(inp2+2*inp3)
+p inp_org
+p inp0
+p inp1
+p inp4
+p inp5
+#umv mono132 inp0
+
+#mesh mono132 inp0 inp1 20 gap inp4 inp5 5 1
+#umv mono132 inp_org
+}'
+
+def dsearch_gap '{
+inp1=$1
+inp2=$2
+inp_org=p[mono132]
+inp2=inp_org
+inp3=fabs(inp1-inp0)/5
+inp4=gap_from_mono132(inp2-2*inp3)
+inp5=gap_from_mono132(inp2+2*inp3)
+#umv mono132 inp0
+
+#mesh mono132 inp0 inp1 20 gap inp4 inp5 5 1
+#umv mono132 inp_org
+}'

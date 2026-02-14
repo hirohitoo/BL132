@@ -1,0 +1,13 @@
+#def prompt_mac '{
+#u spec_cmd0;elog_tsend
+#}'
+
+def scan_head '{
+ZL="~/temp/message"
+open(ZL)
+fprintf(ZL,"%s %s\n",SCAN_N,HEADING)
+fprintf(ZL,"%s\n",int(time()),date(time()) 
+close(ZL)
+u elog_tsend
+_head
+}'

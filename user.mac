@@ -1,0 +1,101 @@
+qdo grating.mac
+qdo gratingchange.mac
+def moxps ' {
+#caput SPEC:mono132_RV 1140
+mv mono132 1140
+mv epu 0
+mv gap 47
+mv exsv_2 2.1
+}'
+
+def cuxas ' {
+mv mono132 920
+mv epu -0.5
+mv gap 49
+mv exsv_2 1.8
+ascan mono132 920 960 gap 49 50.8 200 4
+} '
+
+def xps1 ' {
+u "caput SPEC:mono132_RV 940"
+mv mono132 940
+mv epu 0
+mv gap 37.98
+mv exsv_2 2
+m1opt 100 n2c1
+} '
+
+def xps2 ' {
+u "caput SPEC:mono132_RV 675"
+mv mono132 675
+mv epu 0
+mv gap 30.5
+mv exsv_2 2
+m1opt 100 n2c1
+} '
+
+def xps3 ' {
+u "caput SPEC:mono132_RV 740"
+mv mono132 740
+mv epu 0
+mv gap 32.5
+mv exsv_2 2
+m1opt 100 n2c1
+} '
+
+def xps4 ' {
+u "caput SPEC:mono132_RV 560"
+mv mono132 560
+mv epu 0
+mv gap 27.5
+mv exsv_2 2
+m1opt 100 n2c1
+} '
+
+def xps5 ' {
+u "caput SPEC:mono132_RV 1240"
+mv mono132 1240
+mv epu 0
+mv gap 23.3
+mv exsv_2 2.7
+m1opt 100 n2c1
+} '
+
+def xps6 ' {
+u "caput SPEC:mono132_RV 1350"
+mv mono132 1350
+mv epu 0
+mv gap 24.29
+mv exsv_2 2.7
+m1opt 100 n2c1
+} '
+
+def xps7 '{
+u "caput SPEC:mono132_RV 775"
+mv mono132 775
+mv epu -0.5
+mv gap 44
+mv exsv_2 2
+m1opt 100 n2c1
+}'
+
+def xps8 '{
+u "caput SPEC:mono132_RV 775"
+mv mono132 635
+mv epu -0.5
+mv gap 40.5
+mv exsv_2 2
+m1opt 100 n2c1
+}'
+
+def xps9 '{
+m1off
+}'
+
+def cxash ' {
+a2scan mono132 278 292 gap 26.3 27 70 4
+} '
+
+def cxasv ' {
+a2scan mono132 278 292 gap 19.55 19.85 70 4
+} '

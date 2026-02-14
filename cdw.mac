@@ -1,0 +1,3 @@
+def cdw ' {
+cd /data/b_ogasawara/bl13-0
+} '

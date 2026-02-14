@@ -1,0 +1,107 @@
+#################### mono132.mac ###############
+# macro definition for BL13-2 sgm monochromator
+# at this beamline, energy calibration is done by determining the sgmpitch 
+# position for two known energies. Then a linear fit is made to determine two parameters
+# 
+#  sgmpitch = PARAM2 + PARAM1*wavelength
+#  wavelength = (sgmpitch - PARAM2)/PARAM1
+#  
+#  wavelength in Angstroms
+# 
+# parameter files in grating_parameter_file.mac
+# 
+#
+# Oct 17 2012
+# Chad Miller
+
+# define global variables
+# the values for these are set in the grating_parameter_file.mac
+global MONO_LPM_COARSE, MONO_LPM_MED, MONO_LPM_FINE, MONO_LPM     	# grating lines/mm
+global MONO132_300LPM_PARAM1, MONO132_300LPM_PARAM2					# params for 300 LPM
+global MONO132_600LPM_PARAM1, MONO132_600LPM_PARAM2					# params for 600 LPM
+global MONO132_1100LPM_PARAM1, MONO132_1100LPM_PARAM2				# params for 1100 LPM			
+global DIFF_ORDER
+DIFF_ORDER=1
+# paramter for diffraciton order
+local _result
+local _previous
+
+def monomot132_config(mne, type, unit, module, chan) '{
+      #print "call to mono_config", mne, type
+      if (type == "mot")
+              return "sgmpit"
+}'
+###################################################################################
+def _sgmpit_from_mono132(monopos)'{
+	_previous = A[sgmpit]
+        #monopos=monopos*DIFF_ORDER
+    if (MONO_LPM == MONO_LPM_COARSE) { 
+		# using MONO132_300LPM_PARAM1 and MONO132_300LPM_PARAM2
+		_result = MONO132_300LPM_PARAM2 + MONO132_300LPM_PARAM1*(_HC/monopos)
+	}
+	if (MONO_LPM == MONO_LPM_MED) { 
+		# using MONO132_600LPM_PARAM1 and MONO132_600LPM_PARAM2
+		_result = MONO132_600LPM_PARAM2 + MONO132_600LPM_PARAM1*(_HC/monopos)
+	}
+	if (MONO_LPM == MONO_LPM_FINE) {
+		# using MONO132_1100LPM_PARAM1 and MONO132_1100LPM_PARAM2
+		_result =  MONO132_1100LPM_PARAM2 + MONO132_1100LPM_PARAM1*(_HC/monopos)
+	}
+	return _result
+}'
+
+###################################################################################
+def _mono132_from_sgmpit(gratingpos)'{
+	_previous = A[mono132]
+    	if (MONO_LPM == MONO_LPM_COARSE) { 
+		# using MONO132_300LPM_PARAM1 and MONO132_300LPM_PARAM2
+		_result = _HC/((gratingpos - MONO132_300LPM_PARAM2)/MONO132_300LPM_PARAM1)
+	}
+	if (MONO_LPM == MONO_LPM_MED) { 
+		# using MONO132_600LPM_PARAM1 and MONO132_600LPM_PARAM2
+		_result =  _HC/((gratingpos - MONO132_600LPM_PARAM2)/MONO132_600LPM_PARAM1)
+	}
+	if (MONO_LPM == MONO_LPM_FINE) {
+		# using MONO132_1100LPM_PARAM1 and MONO132_1100LPM_PARAM2
+		_result =   _HC/((gratingpos - MONO132_1100LPM_PARAM2)/MONO132_1100LPM_PARAM1)
+	}
+	#return _result*DIFF_ORDER
+        return _result
+}'
+######
+def monomot132_calc(mne, mode) '{
+      #print "call to mono_calc", motor_mne(mne), mode
+      if (mode == 0){
+	    if (mne == mono132) { # set mono based on sgmpit
+        	A[mne] = _mono132_from_sgmpit(A[sgmpit])
+            }
+     }else{
+            if (mne == sgmpit) { # set sgmpit based on mono132
+            	A[mne] = _sgmpit_from_mono132(A[mono132])
+         }
+      }
+      
+}'
+######
+def _assign_mono ''
+
+#######################
+# grating parameter file loaded from BL13-0main.mac
+#######################
+
+def set_diffraction_order '{
+
+if ($1<1) {
+DIFF_ORDER=1
+}
+else {
+DIFF_ORDER=int($1)
+}
+if ($1>3) {
+DIFF_ORDER=1
+}
+else {
+DIFF_ORDER=int($1)
+}
+
+}'

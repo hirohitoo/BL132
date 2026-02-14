@@ -1,0 +1,92 @@
+
+
+
+
+
+def read_encoders '
+
+	# read encoder values
+	local m0bot_enc m0top_enc m0srl_enc m0spr_enc m0pit_enc m0tran_enc #exsv_1_enc exsh_1_enc m3yaw_enc m3horz_enc 
+	m0bot_enc = motor_par("m0top", "uread", "TPA")
+	m0top_enc = motor_par("m0top", "uread", "TPB")
+	m0srl_enc = motor_par("m0top", "uread", "TPC")
+	m0spr_enc = motor_par("m0top", "uread", "TPD")
+	m0pit_enc = motor_par("m0top", "uread", "TPE")
+	m0tran_enc = motor_par("m0top", "uread", "TPF")
+
+	#exsv_1_enc = motor_par("exsv_1", "uread", "TPA")
+	#exsh_1_enc = motor_par("exsv_1", "uread", "TPB")
+
+        # Read Fagor encoder (absolute)
+	motor_par("m1yaw_2", "uread", "SSC")
+	sleep(0.3)
+	m1yaw_enc = motor_par("m1yaw_2", "uread", "MG_SSC")/5000 - 58.2674
+	sleep(0.1)
+	motor_par("m1yaw_2", "uread", "SSE")
+	sleep(0.3)
+	m1horz_enc = motor_par("m1yaw_2", "uread", "MG_SSE")/5000 - 59.1444
+
+	#read LVDT values
+
+	m1vert_lvdt = motor_par("m0bot", "uread", "MG @AN[1]")
+	m1bend_lvdt = motor_par("m0bot", "uread", "MG @AN[2]")
+	#m2ver_3_lvdt = motor_par("m0bot", "uread", "MG @AN[4]")
+	m1pit_lvdt = motor_par("m0bot", "uread", "MG @AN[5]")
+	#m133m2pitch_lvdt = motor_par("m0bot", "uread", "MG @AN[8]")
+
+	m1yaw_2_lvdt = motor_par("m1yaw_2", "uread", "MG @AN[1]")
+	m2pit_2_lvdt = motor_par("m1yaw_2", "uread", "MG @AN[2]")
+	m1hor_2_lvdt = motor_par("m1yaw_2", "uread", "MG @AN[6]")
+	m2ver_2_lvdt = motor_par("m1yaw_2", "uread", "MG @AN[7]")
+
+	p "ENCODER VALUES"
+	p "m0bot_enc=", m0bot_enc
+	p "m0top_enc=", m0top_enc
+	p "m0srl_enc=", m0srl_enc
+	p "m0spr_enc=",  m0spr_enc
+	p "m0pit_enc=", m0pit_enc
+	p "m0tran_enc=", m0tran_enc
+	#p "exsv_1_enc=", exsv_1_enc
+	#p "exsh_1_enc=", exsh_1_enc
+	#p "m3pit enc=", m1yaw_enc
+	#p "m3horz enc=", m1horz_enc
+	p ""
+	p "LVDT VALUES"
+	p "m1vert_lvdt=", m1vert_lvdt
+	p "m1bend_lvdt=", m1bend_lvdt
+	#p "m2ver_3_lvdt=", m2ver_3_lvdt
+	p "m1pit_lvdt=", m1pit_lvdt
+	#p "m133m2pitch_lvdt=", 133m2pitch_lvdt
+	p "m1yaw_2_lvdt=", m1yaw_2_lvdt
+	p "m2pit_2_lvdt=", m2pit_2_lvdt
+	p "m1hor_2_lvdt=", m1hor_2_lvdt
+	p "m2ver_2_lvdt=", m2ver_2_lvdt
+	p ""
+	#if ("$1" == "save") {
+	#	lvdts_save
+	#}
+'
+
+def lvdts_save '{
+ 	# make file with LVDT info
+	currentdate = date("%m%d%y")
+	lvdt_fname = CWD \ "/BL13_Encoders-LVDTs_" \ sprintf("%d.txt", currentdate)
+        open(lvdt_fname)
+	fprintf(lvdt_fname,"======================\n")	
+	fprintf(lvdt_fname,"%s: %s\n","# DATE", currentdate)
+	fprintf(lvdt_fname,"%s: %s\n","# TIME", date("%T"))
+        fprintf(lvdt_fname,"%s\n","# LVDT VALUES")
+        fprintf(lvdt_fname,"m0bot_enc = %s\n", m0bot_enc)
+        fprintf(lvdt_fname,"\n")
+
+        close(lvdt_fname)
+	p sprintf("Current LVDT values written to:\n")
+	p sprintf("%s\n", lvdt_fname)
+        # by default the file is owned by the writer, may want to use chmod so anyone can read/write
+        # unix("chmod 666 /datafile ")
+}'
+
+
+# example command to define or set the encoder position
+#motor_par("m1dnsv", "uread", "DE 1049836")
+

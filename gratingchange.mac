@@ -1,0 +1,28 @@
+def go_LEG ' {
+umv sgmhorz 36.73
+sgm grating 300
+epics_put("SPEC130:mono132_300_1",MONO132_300LPM_PARAM1)
+epics_put("SPEC130:mono132_300_2",MONO132_300LPM_PARAM2)
+
+set_lm mono132 125 498.5
+mv m0pit -0.521
+} '
+
+def go_MEG ' {
+umv sgmhorz 101
+sgm grating 600
+epics_put("SPEC130:mono132_600_1",MONO132_600LPM_PARAM1)
+epics_put("SPEC130:mono132_600_2",MONO132_600LPM_PARAM2)
+set_lm mono132 250 997
+mv m0pit -0.555
+} '
+# gap 25 epu 0 mono132 ~490eV smgpit 17.8
+
+def go_HEG ' {
+umv sgmhorz 165.27
+set_lm mono132 460 1824
+sgm grating 1100
+epics_put("SPEC130:mono132_1100_1",MONO132_1100LPM_PARAM1)
+epics_put("SPEC130:mono132_1100_2",MONO132_1100LPM_PARAM2)
+mv m0pit -0.425057
+} '

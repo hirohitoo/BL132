@@ -1,0 +1,8 @@
+def mac_cnt_cmd(mne,key, p1, p2) '{
+if (key == "counts") {
+if (mne == gap)
+return (epics_get("BL13:Gap"))
+if (mne == epu)
+return (epics_get("BL13:EPUPhase"))
+}
+}'

@@ -1,0 +1,12 @@
+qdo ~/bl132.mac
+qdo ~/grating.mac
+qdo ~/gratingchange.mac
+qdo ~/gapmotorBL13.mac
+qdo ~/EPUmotorBL13.mac
+qdo ~/cdw.mac
+
+def end_mac '{
+save_bl132
+} '
+
+load_bl132

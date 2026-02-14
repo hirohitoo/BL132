@@ -1,0 +1,14 @@
+global WAIT_COUNTING
+
+def update_precount '{
+epics_put("SPEC130:WAITING_COUNT",1)
+}'
+def update_postcount '{
+epics_put("SPEC130:WAITING_COUNT",0)
+}'
+def ucount'{
+update_precount
+count $1
+update_postcount
+}'
+

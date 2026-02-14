@@ -1,0 +1,45 @@
+global  P132_GAP_V_EPUPhase = 0
+global  P132_GAP_H_EPUPhase = -0.5
+global  P132_GAP_C_EPUPhase = -0.375
+global  P132_GAP_V_PARAM1 = -2.7497
+global  P132_GAP_V_PARAM2 = 0.10996
+global  P132_GAP_V_PARAM3 = -1.4187E-4
+global  P132_GAP_V_PARAM4 = 7.4522E-8
+global P132_GAP_H_PARAM1 = 6.7299
+global P132_GAP_H_PARAM2 = 0.099328
+global P132_GAP_H_PARAM3 = -1.1419E-4
+global P132_GAP_H_PARAM4 = 6.1741E-8
+global P132_GAP_C_PARAM1 = 3.1123
+global P132_GAP_C_PARAM2 = 0.095783
+global P132_GAP_C_PARAM3 = -1.1839E-4
+global P132_GAP_C_PARAM4 = 6.45E-8
+
+def gap_from_mono132(inp)'{
+#inp=doubl
+#inp=inp/1000
+inp1=fabs(A[EPU])/0.5
+#p inp1
+if( inp1 > 0.9){
+calc_gap0= P132_GAP_H_PARAM1 
+calc_gap1=  P132_GAP_H_PARAM2 *pow(inp,1)
+calc_gap2=  P132_GAP_H_PARAM3 *pow(inp,2)
+calc_gap3=  P132_GAP_H_PARAM4*pow(inp,3)
+}
+else if  (inp1 > 0.3){
+calc_gap0= P132_GAP_C_PARAM0
+calc_gap1= P132_GAP_C_PARAM1 * pow(inp,1)
+calc_gap2= P132_GAP_C_PARAM2 * pow(inp,2)
+calc_gap3= P132_GAP_C_PARAM3 * pow(inp,3)
+}
+else {
+calc_gap0= P132_GAP_V_PARAM0
+calc_gap1= P132_GAP_V_PARAM1 * pow(inp,1)
+calc_gap2= P132_GAP_V_PARAM2 * pow(inp,2)
+calc_gap3= P132_GAP_V_PARAM3 * pow(inp,3)
+}
+
+calc_gap= calc_gap0 +calc_gap1 +calc_gap2 + calc_gap3
+return(calc_gap)
+}'
+
+

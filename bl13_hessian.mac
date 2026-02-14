@@ -1,0 +1,50 @@
+det=$1
+mot1=$2
+dmot1=$3
+mot2=$4
+dmot2=$5
+count 1
+intensity00=S[$1]
+
+mv mot1 p[$2+$3]
+mv mot2 p[$4]
+count 1
+internsity08=S[$2]
+
+mv mot1 p[$2+$3*0.71]
+mv mot2 p[$4+$5*0.71]
+count 1
+intensity18=S[$2]
+
+mv mot1 p[$2]
+mv mot2 p[$4+$5]
+count 1
+internsity28=S[$2]
+
+mv mot1 p[$2-$3*0.71]
+mv mot2 p[$4+$5*0.71]
+count 1
+internsity38=S[$2]
+
+mv mot1 p[$2-$3]
+mv mot2 p[$4]
+count 1
+internsity48=S[$2]
+
+mv mot1 p[$2-$3*0.71]
+mv mot2 p[$4-$3*0.71]]
+count 1
+internsity58=S[$2]
+
+mv mot1 p[$2]
+mv mot2 p[$4-$5]
+count 1
+internsity68=S[$2]
+
+mv mot1 p[$2+$3*0.71]
+mv mot2 p[$4-$3*0.71]
+count 1
+internsity78=S[$2]
+
+
+

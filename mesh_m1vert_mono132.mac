@@ -1,0 +1,54 @@
+mv m1vert 0.65
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.7
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.75
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.8
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.85
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.9
+plotselect n1c5
+ascan m1pit -500 -250 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 0.95
+plotselect n1c5
+ascan m1pit -700 -300 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 1.0
+plotselect n1c5
+ascan m1pit -700 -300 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+
+mv m1vert 1.05
+plotselect n1c5
+ascan m1pit -700 -300 125 0.5
+mv m1pit pl_xMAX
+ascan mono132 750 950 100 0.5
+

@@ -1,0 +1,1048 @@
+def opt_m0tran ' {
+local st
+local sp
+local width
+local moni
+if($1 == 0 || fabs($1)>0.1){
+width=0.3
+}
+else
+{
+width=fabs($1)
+}
+st=A[7]-width
+sp=A[7]+width
+if($2 == 0){
+$2="n1c4"
+}
+
+plotselect $2
+
+ascan m0tran st sp 21 1
+umv m0tran pl_xMAX
+} '
+
+def put132_mono_lpm'{
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO_LPM %s", MONO_LPM)
+unix(cmd_lpm)
+}'
+
+def put132_grating_pos'{
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0pitHEG %s", P132_m0pitHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0pitMEG %s", P132_m0pitMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0pitLEG %s", P132_m0pitLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0tranHEG %s", P132_m0tranHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0tranMEG %s", P132_m0tranMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m0tranLEG %s", P132_m0tranLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1vertLEG %s", P132_m1vertLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1vertHEG %s", P132_m1vertHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1vertMEG %s", P132_m1vertMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1pitLEG %s", P132_m1pitLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1pitHEG %s", P132_m1pitHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1pitMEG %s", P132_m1pitMEG)
+unix(cmd_lpm)
+
+
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1bendHEG %s", P132_m1bendHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1bendMEG %s", P132_m1bendMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_m1bendLEG %s", P132_m1bendLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmenszHEG %s", P132_sgmenszHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmenszMEG %s", P132_sgmenszMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmenszLEG %s", P132_sgmenszLEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmhorzHEG %s", P132_sgmhorzHEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmhorzMEG %s", P132_sgmhorzMEG)
+unix(cmd_lpm)
+cmd_lpm = sprintf("ssh b_ogasawara@bl132lx caput SPEC2:P132_sgmhorzLEG %s", P132_sgmhorzLEG)
+unix(cmd_lpm)
+
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_LEG_P1 %s",MONO132_300LPM_PARAM1)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_LEG_P2 %s",MONO132_300LPM_PARAM2)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_MEG_P1 %s",MONO132_600LPM_PARAM1)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_MEG_P2 %s",MONO132_600LPM_PARAM2)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_HEG_P1 %s",MONO132_1100LPM_PARAM1)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO132_HEG_P2 %s",MONO132_1100LPM_PARAM2)
+unix(cmd_lpm)
+cmd_lpm= sprintf("ssh b_ogasawara@bl132lx caput SPEC2:MONO_LPM %s",MONO_LPM)
+unix(cmd_lpm)
+}'
+
+
+def print_bl132 ' {
+printf ("P132_m0tran: %g\n",P132_m0tran)
+printf ("P132_bpmver: %g\n",P132_bpmvert)
+printf ("P132_m1vert: %g\n",P132_m1vert)
+printf ("P132_m1bend: %g\n",P132_m1bend)
+printf ("P132_m1hor_2: %g\n",P132_m1hor_2)
+printf ("P132_m1yaw_2: %g\n",P132_m1yaw_2)
+printf ("P132_m2vert_2: %g\n",P132_m2vert_2)
+printf ("P132_m2pit_2: %g\n",P132_m2pit_2)
+printf ("P132_m0bot: %g\n",P132_m0bot)
+printf ("P132_m0top: %g\n",P132_m0top)
+printf ("P132_m0srl: %g\n",P132_m0srl)
+printf ("P132_m0spr: %g\n",P132_m0spr)
+printf ("P132_m0pit: %g\n",P132_m0pit)
+printf ("P132_sgmpit: %g\n",P132_sgmpit)
+printf ("P132_sgmensw: %g\n",P132_sgmensw)
+printf ("P132_sgmensz: %g\n",P132_sgmensz)
+printf ("P132_exsv_2: $g\n",P132_exsv_2)
+printf ("P132_m1pit: %g\n",P132_m1pit)
+printf ("P132_gap: %g\n",P132_gap)
+printf ("P132_epu: %g\n",P132_epu)
+printf ("P132_m0topLEG: %g\n",P132_m0topLEG)
+printf ("P132_m0botLEG: %g\n",P132_m0botLEG)
+printf ("P132_m0sprLEG: %g\n",P132_m0sprLEG)
+printf ("P132_m0srlLEG: %g\n",P132_m0srlLEG)
+printf ("P132_m0tranLEG: %g\n",P132_m0tranLEG)
+printf ("P132_m0pitLEG: %g\n",P132_m0pitLEG)
+printf ("P132_mono132evoffsetHEG: %g\n",P132_mono132evoffsetLEG)
+printf ("P132_m1yaw_2LEG: %g\n",P132_m1yaw_2LEG)
+printf ("P132_m1vertLEG: %g\n",P132_m1vertLEG)
+printf ("P132_m0topMEG %g\n",P132_m0topMEG)
+printf ("P132_m0botMEG: %g\n",P132_m0botMEG)
+printf ("P132_m0sprMEG: %g\n",P132_m0sprMEG)
+printf ("P132_m0srlMEG: %g\n",P132_m0srlMEG)
+printf ("P132_m0tranMEG: %g\n",P132_m0tranMEG)
+printf ("P132_m0pitMEG: %g\n",P132_m0pitMEG)
+#printf ("P132_mono132evoffsetMEG: %g\n",P132_mono132evoffsetMEG)
+printf ("P132_m1yaw_2MEG: %g\n",P132_m1yaw_2MEG)
+printf ("P132_m1vertMEG: %g\n",P132_m1vertMEG)
+printf ("P132_m0topHEG %g\n",P132_m0topHEG)
+printf ("P132_m0botHEG: %g\n",P132_m0botHEG)
+printf ("P132_m0sprHEG: %g\n",P132_m0sprHEG)
+printf ("P132_m0srlHEG: %g\n",P132_m0srlHEG)
+printf ("P132_m0tranHEG: %g\n",P132_m0tranHEG)
+printf ("P132_m0pitHEG: %g\n",P132_m0pitHEG)
+#printf ("P132_mono132evoffsetHEG: %g\n",P132_mono132evoffsetHEG)
+printf ("P132_m1yaw_2HEG: %g\n",P132_m1yaw_2HEG)
+printf ("P132_m1vertHEG: %g\n",P132_m1vertHEG)
+} '
+def print_mono132'{
+printf ("MONO132_300LPM_PARAM1: %g\n",MONO132_300LPM_PARAM1)
+printf ("MONO132_300LPM_PARAM2: %g\n",MONO132_300LPM_PARAM2)
+printf ("MONO132_300LPM_PARAM21: %g\n",MONO132_300LPM_PARAM21)
+printf ("MONO132_600LPM_PARAM1: %g\n",MONO132_600LPM_PARAM1)
+printf ("MONO132_600LPM_PARAM2: %g\n",MONO132_600LPM_PARAM2)
+printf ("MONO132_600LPM_PARAM21: %g\n", MONO132_600LPM_PARAM21)
+printf ("MONO132_1100LPM_PARAM1: %g\n",MONO132_1100LPM_PARAM1)
+printf ("MONO132_1100LPM_PARAM2: %g\n",MONO132_1100LPM_PARAM2)
+printf ("MONO132_1100LPM_PARAM21: %g\n",MONO132_1100LPM_PARAM21)
+} '
+
+def save_bl132 ' {
+P132_m0tran=A[m0tran]
+P132_bpmvet=A[bpmvert]
+P132_m1vert=A[m1vert]
+P132_m1bend=A[m1bend]
+P132_m1hor_2=A[m1hor_2]
+P132_m1yaw_2=A[m1yaw_2]
+P132_m2vert_2=A[m2ver_2]
+P132_m2pit_2=A[m2pit_2]
+P132_m0bot=A[m0bot]
+P132_m0top=A[m0top]
+P132_m0srl=A[m0srl]
+P132_m0spr=A[m0spr]
+P132_m0pit=A[m0pit]
+P132_sgmpit=A[sgmpit]
+P132_sgmensw=A[sgmensw]
+P132_sgmensz=A[sgmensz]
+P132_exsv_2=A[exsv_2]
+P132_m1pit=A[m1pit]
+P132_gap=A[gap]
+P132_epu=A[epu]
+getcounts
+P132_n1c3=S[3]
+P132_n1c4=S[4]
+P132_n1c7=S[7]
+} '
+
+def load_bl132 ' { 
+global P132_m0tran,P132_bpmvert,P132_m1vert,P132_m1bend,P132_m1pit
+global P132_m1hor_2,P132_m1yaw_2,P132_m2vert_2,P132_m2pit_2
+global P132_m0bot, P132_m0top, P132_m0srl, P132_m0spr, P132_m0pit
+global P132_m0pit300,P132_m0pit600,P132_m0pit1100
+global P132_m3pit,BRANCH_LINE
+global P132_sgmpit,P132_sgmensw,P132_sgmensz
+global EPU,P132_gap,P132_epu
+global P132_n1c3,P132_n1c4,P132_n2c0
+global P132_m0topLEG,P132_m0botLEG,P132_m0sprMEG,P132_m0srlLEG
+global P132_m0tranLEG,P132_m0pitLEG,P132_mono132evoffsetLEG
+global P132_m1hor_2LEG,P132_m1yaw_2LEG,P132_m1vertLEG,P132_sgmhorzLEG
+global P132_m0topMEG,P132_m0botMEG,P132_m0sprMEG,P132_m0srlMEG
+global P132_m0tranMEG,P132_m0pitMEG,P132_mono132evoffsetMEG
+global P132_m1hor_2MEG,P132_m1yaw_2MEG,P132_m1vertMEG,P132_sgmhorzMEG
+global P132_m0topHEG,P132_m0botHEG,P132_m0sprHEG,P132_m0srlHEG
+global P132_m0tranHEG,P132_m0pitHEG,P132_mono132evoffsetHEG
+global P132_m1hor_2HEG,P132_m1yaw_2HEG,P132_m1vertHEG,P132_sgmhorzHEG
+global P132_m1bendHEG, P132_m1bendMEG, P132_m1bendLEG
+global P132_sgmenszHEG,P132_sgmenszMEG,P132_sgmenszLEG
+
+#global P132_m0top0,P132_m0bot0,P132_m0srl0,P132_m0spr0
+global P132_m0bot0,P132_m0bot1
+global P132_m0top0,P132_m0top1
+global P132_m0srl0,P132_m0srl1
+global P132_m0spr0,P132_m0spr1
+
+global array EXP_sgmpit[16],EXP_m1bend[16],EXP_m1pit[16]
+global array EXP_sgmensz[16],EXP_sgmensw[16]
+global array EXP_gap[16],EXP_epu[16],EXP_mono132[16]
+
+P132_m0pit300=P132_m0pit
+P132_m0pit600=P132_m0pit
+P132_m0pit1100=P132_m0pit
+
+printf("GAP OWNER: %s\n",epics_get("BL13:GapOwnerNode"))
+printf("EPU OWNER: %s\n",epics_get("BL13:EPUOwnerNode"))
+printf("MONO_LPM: %g\n", MONO_LPM)
+
+
+#MONO132_300LPM_PARAM1= 0.14728434293232845
+#MONO132_300LPM_PARAM2= 11.651400000000002
+#MONO132_300LPM_PARAM11=0
+#MONO132_600LPM_PARAM1= 0.2942367777479506
+#MONO132_600LPM_PARAM2= 10.977799999999998
+#MONO132_600LPM_PARAM11=0
+#MONO132_1100LPM_PARAM1= 0.5434569589044308
+#MONO132_1100LPM_PARAM2= 10.929200000000002
+#MONO132_1100LPM_PARAM11=0
+
+#P132_m1vertLEG=0.2
+#P132_m1vertMEG=-0.4
+#P132_m1vertHEG=0.6
+
+P132_sgmhorzLEG=101-64.27
+P132_sgmhorzMEG=101
+P132_sgmhorzHEG=101+64.27
+
+P132_m0topHEG=0.36
+P132_m0topMEG=P132_m0topHEG
+P132_m0topLEG=P132_m0topHEG
+
+P132_m0botHEG=1.38
+p132_m0botMEG=P132_m0botHEG
+P132_m0botLEG=P132_m0botHEG
+
+P132_m0srlHEG=1
+P132_m0srlMEG=P132_m0srlHEG
+P132_m0srlLEG=P132_m0srlHEG
+
+P132_m0sprHEG=0.5
+P132_m0sprMEG=P132_m0sprHEG
+P132_m0sprLEG=P132_m0sprHEG
+
+P132_m0tranHEG=0.82
+P132_m0tranMEG=P132_m0tranHEG
+P132_m0tranLEG=P132_m0tranHEG
+
+P132_m0pit=-0.512
+P132_m0pitHEG=-0.58
+P132_m0pitMEG=-0.56
+P132_m0pitLEG=-0.52
+
+P132_mono132evoffsetHEG=7
+P132_mono132evoffsetMEG=5
+P132_mono132evoffsetLEG=5
+
+P132_m1yaw_2HEG=-1.354
+P132_m1yaw_2MEG=-1.424
+P132_m1yaw_2LEG=-1.424
+
+P132_m1bendHEG=0.5
+P132_m1bendMEG=1.5
+P132_m1bendLEG=1.5
+
+P132_sgmenszHEG=0
+P132_sgmenszMEG=100
+P132_sgmenszLEG=100
+
+printf ("P132_m0topMEG: %g\n",P132_m0topMEG)
+printf ("P132_m0botMEG: %g\n",P132_m0botMEG)
+printf ("P132_m0sprMEG: %g\n",P132_m0sprMEG)
+printf ("P132_m0srlMEG: %g\n",P132_m0srlMEG)
+printf ("P132_m0tranMEG: %g\n",P132_m0tranMEG)
+printf ("P132_m0pitMEG: %g\n",P132_m0pitMEG)
+printf ("P132_mono132evoffsetMEG: %g\n",P132_mono132evoffsetMEG)
+printf ("P132_m1yaw_2MEG: %g\n",P132_m1yaw_2MEG)
+printf ("P132_m0topHEG: %g\n",P132_m0topHEG)
+printf ("P132_m0botHEG: %g\n",P132_m0botHEG)
+printf ("P132_m0sprHEG: %g\n",P132_m0sprHEG)
+printf ("P132_m0srlHEG: %g\n",P132_m0srlHEG)
+printf ("P132_m0tranHEG: %g\n",P132_m0tranHEG)
+printf ("P132_m0pitHEG: %g\n",P132_m0pitHEG)
+printf ("P132_mono132evoffsetHEG: %g\n",P132_mono132evoffsetHEG)
+printf ("P132_m1yaw_2HEG: %g\n",P132_m1yaw_2HEG)
+
+printf ("MONO132_300LPM_PARAM1: %g\n",MONO132_300LPM_PARAM1)
+printf ("MONO132_300LPM_PARAM2: %g\n",MONO132_300LPM_PARAM2)
+printf ("MONO132_600LPM_PARAM1: %g\n",MONO132_600LPM_PARAM1)
+printf ("MONO132_600LPM_PARAM2: %g\n",MONO132_600LPM_PARAM2)
+printf ("MONO132_1100LPM_PARAM1: %g\n",MONO132_1100LPM_PARAM1)
+printf ("MONO132_1100LPM_PARAM2: %g\n",MONO132_1100LPM_PARAM2)
+printf ("\n")
+printf ("epu     %g-->%g\n",A[epu],P132_epu)
+printf ("gap     %g-->%g\n",A[gap],P132_gap)
+printf ("\n")
+printf ("m0bot   %g-->%g\n",A[m0bot],P132_m0bot)
+printf ("m0top   %g-->%g\n",A[m0top],P132_m0top)
+printf ("m0srl   %g-->%g\n",A[m0srl],P132_m0srl)
+printf ("m0spr   %g-->%g\n",A[m0spr],P132_m0spr)
+printf ("\n")
+printf ("m0pit   %g-->%g\n",A[m0pit],P132_m0pit)
+printf ("m0tran  %g-->%g\n",A[m0tran],P132_m0tran)
+printf ("\n")
+printf ("m1vert  %g-->%g\n",A[m1vert],P132_m1vert)
+printf ("m1pit   %g-->%g\n",A[m1pit],P132_m1pit)
+printf ("m1bend  %g-->%g\n",A[m1bend],P132_m1bend)
+printf ("\n")
+printf ("sgmensw %g-->%g\n",A[sgmensw],P132_sgmensw)
+printf ("sgmensz %g-->%g\n",A[sgmensz],P132_sgmensz)
+printf ("sgmpit  %g-->%g\n",A[sgmpit],P132_sgmpit)
+printf ("exsv_2  %g-->%g\n",A[exsv_2],P132_exsv_2)
+printf ("\n")
+
+P132_m3horz=0
+
+
+#P132_m0pit300=P132_m0pit+0.02
+#P132_m0pit600=P132_m0pit+0.005
+#P132_m0pit1100=P132_m0pit
+
+
+
+if(int(A[22])==0){
+        BRANCH_LINE=132
+        }
+if(int(A[22])>0){
+        BRANCH_LINE=131
+        }
+if(int(A[22])<0){
+        BRANCH_LINE=133
+        }
+printf ("BRANCH_LINE: %g\n",BRANCH_LINE)
+
+cdw
+
+} '
+
+def init_bl132 ' {
+
+load_bl132
+
+printf ("Initialize 13-2")
+
+if(BRANCH_LINE==132){
+	print "branch: 13-2"
+	printf ("m3horz: %g\n",A[22])
+	}
+if(BRANCH_LINE==131){
+	print "branch: 13-1"
+	print "Flip beam from BL13-1 to BL13-2."
+	umv m3horz 0.0
+	print "branch: 13-2"
+	printf ("m3horz: %g\n",A[22])
+	}
+if(BRANCH_LINE==133){
+	print "branch: 13-3"
+	print "Flipping beam from BL13-3 to BL13-2."
+	umv m3horz 0.0
+	print "branch: 13-2"
+	printf ("m3horz: %g\n",A[22])
+	}
+
+
+print "Moving m0pit."
+if(MONO_LPM==MONO_LPM_COARSE){
+	umv m0pit P132_m0pit300
+	printf("	m0pit: %g\n",A[6])
+	}
+if(MONO_LPM==MONO_LPM_MED){
+	umv m0pit P132_m0pit600
+	printf("	m0pit: %g\n",A[6])
+	}
+if(MONO_LPM==MONO_LPM_FINE){
+	umv m0pit P132_m0pit1100
+	printf("	m0pit: %g\n",A[6])
+	}
+
+#print "Moving m0tran"
+#umv m0tran P132_m0tran
+#printf("        m0tran: %g\n",A[7])
+
+#print "Moving m1vert "
+#umv m1vert P132_m1vert
+#printf("        m1vert: %g\n",A[9])
+
+#print "Moving m0bot."
+#umv m0bot P132_m0bot
+#printf("	m0bot: %g\n",A[2])
+
+#print "Moving m0top."
+#umv m0top P132_m0top
+#printf("	m0top: %g\n",A[3])
+
+#print "Moving m0srl."
+#umv m0srl P132_m0srl
+#printf("	m0srl: %g\n",A[4])
+
+#print "Moving m0spr."
+#umv m0spr P132_m0spr
+#printf("	m0spr: %g\n",A[5])
+
+#print "Moving sgmensw."
+#umv sgmensw P132_sgmensw
+#printf("	sgmensw: %g\n",A[13])
+
+#print "Moving sgmpit"
+#umv sgmpit P132_sgmpit
+#printf("        sgmpit: %g\n",A[sgmpit])
+
+print "Moving sgmensz"
+umv sgmensz 87.5
+#umv sgmensz P132_sgmensz
+printf("        sgmensz:  %g\n",A[sgmensz])
+
+print "Moving exsv_2"
+umv exsv_2 P132_exsv_2
+printf("        exsv_2:   %g\n",A[exsv_2])
+
+print "Moving m1bend"
+umv m1bend P132_m1bend
+printf("        m1bend:   %g\n",A[m1bend])
+
+print "Moving m1pit"
+umv m1pit P132_m1pit
+printf("        m1pit:    %g\n",A[m1pit])
+
+print "Moving EPU"
+umv epu P132_epu
+printf("        epu:	%g\n",A[epu])
+
+print "Moving GAP"
+umv gap P132_gap
+printf("        gap:    %g\n",A[gap])
+
+getcounts
+printf("n1c3: %g -> %g\n",P132_n1c3,S[3])
+printf("n1c4: %g -> %g\n",P132_n1c4,S[4])
+printf("n2c1: %g -> %g\n",P132_n2c1,S[9])
+} '
+
+def opt_130 ' {
+if(BRANCH_LINE==132){
+	if($1<0){
+		print"Opening m0bot, m0top, m0srl & m0spr."
+		umv m0bot 3.2
+		umv m0top 3.2
+		umv m0srl 3.2
+		umv m0spr 3.2
+		print"Opening sgmensz."
+		umv sgmensw 2.4
+		m1opt 200 n1c4
+		m1opt 80 n1c4
+		if(P132_sgmensw>1.7 && P132_sgmensw<2.5){
+			print"Closing sgmensz."
+			mv sgmensw P132_sgmensw
+			}
+		mv m0bot P132_m0bot
+		mv m0top P132_m0top
+		mv m0srl P132_m0srl
+		mv m0spr P132_m0spr
+	}
+	m0opt 0.1 n1c3
+	m1opt 200 n1c3 
+	m1opt 80 n1c3
+"""	m0opt 0.05 n1c3"""
+	ct
+	print
+	printf("	Ip:%g Io:%g\n",S[3],S[9])
+	}
+} '
+
+def opt_132 ' {
+	m0opt 0.1 n2c1
+        m1opt 200 n2c1
+        m1opt 80 n2c1
+	m1opt 40 n2c1
+       """ m0opt 0.1 n2c1"""
+        ct
+        print
+        printf("        Ip:%g Io:%g\n",S[3],S[9])
+} '
+
+def open_m0slts' {
+umv m0bot 2.4
+umv m0top 2.4
+umv m0srl 2.4
+umv m0spr 2.4
+} '
+
+def opt_m0slts' {
+if($1 == 0){
+$1="n1c5"
+}
+plotselect $1
+
+open_m0slts
+ascan m0bot 2.4 -2 44 0.5
+P132_m0bot0=pl_CFWHM
+P132_m0bot1=pl_CFWHM+0.3
+open_m0slts
+ascan m0top 2.4 -2 44 0.5
+P132_m0top0=pl_CFWHM
+P132_m0top1=pl_CFWHM+0.3
+open_m0slts
+ascan m0srl 2.4 -2 44 0.5
+P132_m0srl0=pl_CFWHM
+P132_m0srl1=pl_CFWHM+0.6
+open_m0slts
+ascan m0spr 2.4 -2 44 0.5
+P132_m0spr0=pl_CFWHM
+P132_m0spr1=pl_CFWHM+0.6
+p "m0bot 0-1",P132_m0bot0,P132_m0bot1
+p "m0top 0-1",P132_m0top0,P132_m0top1
+p "m0srl 0-1",P132_m0srl0,P132_m0srl1
+p "m0spr 0-1",P132_m0spr0,P132_m0spr1
+umv m0bot P132_m0bot1
+umv m0top P132_m0top1
+umv m0srl P132_m0srl1
+umv m0spr P132_m0spr1
+} '
+
+
+def m1opt  '  {
+local st
+local sp
+local width
+local moni
+print $1
+if($1 == 0 || fabs($1)>301){
+width=200
+}
+else
+{
+width=fabs($1)
+}
+st =-1*width
+sp =width
+if($2 == 0){
+$2="n1c5"
+}
+plotselect $2
+"""plotselect $2 $2 -1"""
+cdscan m1pit st sp 60 1
+umv m1pit pl_xMAX
+} '
+
+def m1opt_wide  '  {
+plotselect n1c4
+"""plotselect $2 $2 -1"""
+ascan m1pit -750 950 170 2
+umv m1pit pl_xMAX
+} '
+
+def mono131opt ' {
+local st
+local sp
+local width
+local moni
+if($1 ==0 || fabs($1)>51){
+width = 50
+}
+else
+{
+width=fabs($1)
+}
+st=A[44]-width
+sp=A[44]+width
+if($2==0){
+$2="n1c6"
+}
+
+ascan mono131 st sp 101 0.5
+umv mono131 pl_xMAX
+} '
+
+def m1vertopt '{
+local st
+local sp
+local width
+local moni
+width=fabs($1)
+st=0-width
+sp=0+width
+plotselect $2
+ascan m1vert st sp 20 5
+umv m1vert pl_xMAX 
+} '
+
+def m0opt ' {
+local st
+local sp
+local width
+local moni
+if($1 == 0 || fabs($1)>0.1){
+width=0.1
+}
+else
+{
+width=fabs($1)
+}
+st=A[6]-width
+sp=A[6]+width
+if($2 == 0){
+$2="n1c4"
+}
+
+plotselect $2
+"""plotselect $2 $2 -1"""
+ascan m0pit st sp 21 1
+umv m0pit pl_xMAX
+} '
+
+def gapopt ' {
+local st
+local sp
+local width
+if($1 == 0 || fabs($1)>2){
+width=1
+}
+else
+{
+width=fabs($1)
+}
+st=epics_get("BL13:Gap.VAL")-width
+sp=epics_get("BL13:Gap.VAL")+width
+if($2 == 0){
+$2="n2c0"
+}
+
+plotselect $2
+ascan gap st sp 21 5
+mv gap pl_xMAX
+wgap
+} '
+
+
+def xps ' {
+local req_mono
+local req_sgmensz
+local req_m1bend
+local req_gap
+local req_sgmensz1
+local delta_sgmensz
+
+req_mono = $1
+delta_sgmensz =25
+req_gap=ph2gap(req_mono)
+req_sgmensz=ph2sgmensz(req_mono)
+req_m1bend=sgmensz2m1bend(req_sgmensz)
+printf("gap: %g\nsgmensz: %g\nm1bend: %g\n",req_gap,req_sgmensz,req_m1bend)
+print "Moving gap."
+umv gap req_gap
+
+print "Moving sgmensz"
+if(fabs(req_sgmensz-A[11])<delta_sgmensz){
+	umv sgmensz req_sgmensz
+	}
+else{
+	req_sgmensz1=(req_sgmensz-A[11])/fabs(req_sgmensz-A[11])*delta_sgmensz
+	print req_sgmensz1	
+	while(fabs(req_sgmensz-A[11])>delta_sgmensz){
+		mvr sgmensz req_sgmensz1
+		print A[11]
+		""" m1opt 80 n1c3 """
+	}
+	umv sgmensz req_sgmensz
+	}
+	
+print "Moving m1bend"
+umv m1bend req_m1bend
+""" m1opt 200 n1c3 """
+""" m1opt 80 n1c3 """
+
+print "Moving mono132"
+umv mono132 req_mono
+""" m1opt 80 n2c0 """
+""" m1opt 40 n2c0 """
+
+} '
+
+def m1bend_from_sgmensz(x) ' {
+local req_sgmensz
+local req_m1bend
+
+req_sgmensz = x
+if(req_sgmensz<=125){
+	req_m1bend = -2.9956+(-0.015497)*req_sgmensz
+	}
+if(req_sgmensz>125){
+	req_m1bend = -4.5319+(-1368.8)/(pow((req_sgmensz-177.27),2)+191.81)
+	}
+if(req_sgmensz>150){
+	req_m1bend = -6
+	}
+return(req_m1bend)
+} '
+
+def gap_from_mono132(x) ' {
+local req_mono
+local req_gap
+local pv_epq
+
+req_mono = x
+"""pv_epu = int((A[0])+0.1)"""
+pv_epu = int(A[0]*A[0]+0.8)
+"""EPU=pv_epu"""
+
+if(pv_epu == 1){
+	req_gap = 8.1782 + 0.076513*req_mono+(-5.284e-5)*pow(req_mono,2)+(-4.6911e-9)*pow(req_mono,3)+2.9314e-11*pow(req_mono,4)
+}
+if(pv_epu == 0){
+	req_gap = 14.703+(-5.9756e-3)*(req_mono)+1.1211e-4*pow(req_mono,2)+(-1.5464e-7)*pow(req_mono,3)+7.2889e-11*pow(req_mono,4)
+}
+if(req_gap<20){
+req_gap=20
+}
+return(req_gap)
+} '
+
+def ph2sgmensz(x) ' {
+local req_mono
+local req_gap
+local req_sgmensz
+
+req_mono =x
+if(MONO_LPM == MONO_LPM_COARSE){
+	req_sgmensz = 669.76+(-2.9254)*req_mono+0.0025325*pow(req_mono,2)
+	
+	}
+if(MONO_LPM == MONO_LPM_MED){
+	if(req_mono>292.5){
+		req_sgmensz=(-125.81)+324.01*exp(-pow((log(req_mono/372.97)/0.55735),2))
+		}
+	else{
+		req_sgmensz=(-1575.5)+5.8788*req_mono
+		}
+	
+	}
+
+if(MONO_LPM == MONO_LPM_FINE){
+	 if(req_mono>926.5){
+		req_sgmensz=757.56+(-0.91918)*req_mono+0.00023525*pow(req_mono,2)
+		}
+	if(req_mono<926.5 && req_mono>626.7 ){
+		req_sgmensz=(-156.59)+(1.2015)*req_mono+(-0.00099449)*pow(req_mono,2)
+		}
+	if(req_mono<626.7 && req_mono>524.5 ){
+		req_sgmensz=(-1346.44)+(4.7433)*req_mono+(-0.0036364)*pow(req_mono,2)
+		}
+	if(req_mono<524.5){
+		req_sgmensz=-2496.5+(5.0305)*req_mono
+		}
+	
+	}
+	return(req_sgmensz)
+ } '
+
+ 
+
+def wgap ' {
+print epics_get("BL13:Gap.VAL")
+} '
+
+def wepu ' {
+print epics_get("BL13:EPUPhase.VAL")
+} '
+
+def wmono ' {
+print A[mono132]
+} '
+
+def mvall ' {
+local req_mono132
+local req_gap
+local req_epu
+local req_sgmensz
+local req_m1bend
+local m1optch
+
+req_mono132 = $1
+req_gap = $2
+req_epu = $3
+req_sgmensz = $4
+req_m1bend = $5
+m1optch = $6
+
+print "Moving mono132..."
+umv mono132 req_mono132
+
+print "Moving gap..."
+umv gap req_gap
+
+print "Moving epu..."
+umv epu req_epu
+
+print "Moving sgmensz..."
+umv sgmensz req_sgmensz
+
+print "Moving m1bend..."
+umv m1bend req_m1bend
+
+m1opt 300 n1c4
+m1opt 100 n1c4
+
+
+} '
+
+def mvall2 ' {
+local req_mono132
+local req_gap
+local req_epu
+local req_sgmensz
+local req_m1bend
+local req_m1bend
+local req_sgmbend
+local m1optch
+
+req_mono132 = $1
+req_gap = $2
+req_epu = $3
+req_sgmensz = $4
+req_m1bend = $5
+req_sgmensw = $6
+req_exsv_2 = $7
+m1optch = $8
+
+print "Moving mono132..."
+umv mono132 req_mono132
+
+print "Moving gap..."
+umv gap req_gap
+
+print "Moving epu..."
+umv epu req_epu
+
+print "Moving sgmensz..."
+umv sgmensz req_sgmensz
+
+print "Moving m1bend..."
+umv m1bend req_m1bend
+
+print "Beam off..."
+umv m3horz 7
+
+print "Moving sgmensw..."
+umv sgmensw req_sgmensw
+
+print "Moving exsv_2..."
+umv exsv_2 req_exsv_2
+
+print "Beam on..." 
+umv m3horz 0
+
+m1opt 300 n1c4
+m1opt 300 n1c4
+m1opt 100 n1c4
+
+
+} '
+
+def mvall3 ' {
+local req_mono132
+local req_gap
+local req_epu
+local req_m0bot
+local req_m0top
+local req_m0srl
+local req_m0spr 
+local req_sgmensz
+local req_m1bend 
+local req_m1pit
+local req_sgmensw 
+local req_exsv_2 
+local req_m1optch 
+
+req_mono132 = $1
+req_gap = $2
+req_epu = $3
+req_m0bot = $4
+req_m0top = $5
+req_m0srl = $6
+req_m0spr = $7
+req_sgmensz = $8
+req_m1bend = $9
+req_m1pit = $10
+req_sgmensw = $11
+req_exsv_2 = $12
+req_m1optch = $13
+
+print "Beam off..."
+umv m3horz 7
+
+print "Moving mono132..."
+umv mono132 req_mono132
+
+print "Moving gap..."
+umv gap req_gap
+
+print "Moving epu..."
+umv epu req_epu
+
+print "Moving sgmensz..."
+umv sgmensz req_sgmensz
+
+print "Moving m1bend..."
+umv m1bend req_m1bend
+
+print "Moving m0bot..."
+umv m0bot req_m0bot
+
+print "Moving m0top..."
+umv m0top req_m0top
+
+print "Moving m0srl..."
+umv m0srl req_m0srl
+
+print "Moving m0spr..."
+umv m0spr req_m0spr
+
+print "Moving sgmensw..."
+umv sgmensw req_sgmensw
+
+print "Moving exsv_2..."
+umv exsv_2 req_exsv_2
+
+print "Beam on..." 
+umv m3horz 5
+
+m1opt 300 n1c4
+m1opt 300 n1c4
+m1opt 100 n1c4
+
+
+} '
+
+def mvall4 ' {
+local req_mono132
+local req_gap
+local req_epu
+local req_m0bot
+local req_m0top
+local req_m0srl
+local req_m0spr 
+local req_sgmensz
+local req_m1bend 
+local req_m1pit
+local req_sgmensw 
+local req_exsv_2 
+local req_m1optch 
+
+req_mono132 = $1
+req_gap = $2
+req_epu = $3
+req_m0bot = $4
+req_m0top = $5
+req_m0srl = $6
+req_m0spr = $7
+req_sgmensz = $8
+req_m1bend = $9
+req_m1pit = $10
+req_sgmensw = $11
+req_exsv_2 = $12
+req_optch = $13
+
+print "Beam off..."
+umv m3horz 7
+
+print "Moving mono132..."
+umv mono132 req_mono132
+
+print "Moving gap..."
+umv gap req_gap
+
+print "Moving epu..."
+umv epu req_epu
+
+print "Moving sgmensz..."
+umv sgmensz req_sgmensz
+
+print "Moving m1bend..."
+umv m1bend req_m1bend
+
+print "Moving m0bot..."
+umv m0bot req_m0bot
+
+print "Moving m0top..."
+umv m0top req_m0top
+
+print "Moving m0srl..."
+umv m0srl req_m0srl
+
+print "Moving m0spr..."
+umv m0spr req_m0spr
+
+print "Moving sgmensw..."
+umv sgmensw req_sgmensw
+
+print "Moving exsv_2..."
+umv exsv_2 req_exsv_2
+
+print "Beam on..." 
+umv m3horz 5
+
+m1opt 300 n1c4
+m1opt 300 n1c4
+m1opt 100 n1c4
+
+m1opt 50 req_optch
+
+gapopt 0.5 req_optch
+
+} '
+
+
+def mono 'mv mono132'
+
+def FWHM 'pl_FWHM'
+
+def m1on 'mvr m1pit 50'
+
+def m1off 'mvr m1pit -50'
+
+def m3on 'umv m3horz 7'
+
+def m3off 'umv m3horz 5'
+
+#def chan ' {
+#plotselect n2c0 n2c0 -1
+#} '
+
+#qdo grating.mac
+#qdo gapmotorBL13.mac
+#qdo EPUmotorBL13.mac
+#qdo cdw.mac
+#load_bl132
+
+#printf("init_bl132 will move motors to the saved values")

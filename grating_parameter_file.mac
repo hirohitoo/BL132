@@ -1,0 +1,155 @@
+# GRATING_PARAMETER_FILE
+# 
+# Specific to BL13
+# 1 parameter sets for each grating 
+#  sgmpitch = PARAM2 + PARAM1*wavelength
+#  wavelength = (sgmpitch - PARAM2)/PARAM1
+#     
+#  wavelength in Angstroms
+
+
+global _HC
+_HC = 12398.4224   # eV*Angstroms
+
+# Each beam line will have a set of three gratings
+MONO_LPM_COARSE = 300
+MONO_LPM_MED = 600
+MONO_LPM_FINE = 1100
+
+global MONO_M
+# MONO_M diffraciton order
+# 
+# PARAM1 is the slope
+# PARAM2 is the y-intercept
+# for a sgmpit(y-axis) vs. wavelength(x-axis) plot
+
+#Parameters for BL13-1
+MONO131_300LPM_PARAM1 = 0.1536
+MONO131_300LPM_PARAM2 = 13.0324
+MONO131_600LPM_PARAM1 = 0.31619
+MONO131_600LPM_PARAM2 = 12.56957
+MONO131_1100LPM_PARAM1 = 0.60903
+MONO131_1100LPM_PARAM2 = 12.2762
+
+# Parameters for BL13-2
+MONO132_300LPM_PARAM1 = 0.147077
+MONO132_300LPM_PARAM2 = 11.6977
+MONO132_600LPM_PARAM1 = 0.294948
+MONO132_600LPM_PARAM2 = 10.9846
+MONO132_1100LPM_PARAM1 = 0.56103
+MONO132_1100LPM_PARAM2 = 11.0767
+
+# Parameters for BL13-3
+MONO133_300LPM_PARAM1 = 0.1619
+MONO133_300LPM_PARAM2 = 13.8093
+
+#MONO133_600LPM_PARAM1 = 0.3254
+#MONO133_600LPM_PARAM2 = 13.279
+#New update (20251102)
+#at E=853.4, sgmpit = 17.428
+#at E=640.1, sgmpit = 19.0091 
+MONO133_600LPM_PARAM1 = 0.3267
+MONO133_600LPM_PARAM2 = 12.6811
+
+#MONO133_1100LPM_PARAM1 = 0.5954 
+#MONO133_1100LPM_PARAM2 = 13.337
+#New update (20251102)
+#at E=852.7, sgmpit = 21.9899
+#at E=640.1, sgmpit = 24.9039
+MONO133_1100LPM_PARAM1 = 0.6034
+MONO133_1100LPM_PARAM2 = 13.2164
+
+
+
+#MONO133_600LPM_PARAM1 = 0.3254
+#MONO133_600LPM_PARAM2 = 13.279
+#MONO133_1100LPM_PARAM1 = 0.5954 
+#MONO133_1100LPM_PARAM2 = 13.337
+
+
+# macro for setting which grating is used
+def sgm '{
+    if ($# < 1) {
+        eprint " Commands:  grating"
+        eprint
+	eprint " Current grating is: " MONO_LPM
+	eprint
+	exit
+    }
+    if ("$1" == "grating") {
+        if($# == 2) {
+			if ($2 == MONO_LPM_COARSE) {
+				MONO_LPM= $2
+				MONO_M=1
+				printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+                                wm mono131 mono132 mono133
+			}
+			if ($2 == MONO_LPM_MED) {
+				MONO_LPM= $2
+				MONO_M=1
+				printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+				wm mono131 mono132 mono133
+			}
+			if ($2 == MONO_LPM_FINE) {
+				MONO_LPM= $2
+				MONO_M=1
+                                printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+				wm mono131 mono132 mono133
+			} else {
+				printf("Possible values are: %g , %g, or %g\n", MONO_LPM_COARSE, MONO_LPM_MED, MONO_LPM_FINE)
+				printf("value for grating is : %g\n", MONO_LPM)
+			        printf(" Value for diffraction order is: %g\n", MONO_M)
+				eprint " Update value with sgm command"
+			}
+        if($# == 3) {
+			if ($2 == MONO_LPM_COARSE) {
+				MONO_LPM= $2
+                                if($3 == 2){
+                                   MONO_M= 2
+                                }else if($3 ==3){
+                                   MONO_M=3
+                                }else {MONO_M=1} 
+				printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+				wm mono131 mono132 mono133
+			}
+			if ($2 == MONO_LPM_MED) {
+				MONO_LPM= $2
+                                if($3 == 2){
+                                   MONO_M= 2
+                                }else if($3 ==3){
+                                   MONO_M=3
+                                }else {MONO_M=1} 
+				printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+				wm mono131 mono132 mono133
+			}
+			if ($2 == MONO_LPM_FINE) {
+				MONO_LPM= $2
+                                if($3 == 2){
+                                   MONO_M= 2
+                                }else if($3 ==3){
+                                   MONO_M=3
+                                }else {MONO_M=1} 
+				printf(" New grating is: %g\n", MONO_LPM)
+			        printf(" New diffraction order is: %g\n", MONO_M)
+				wm mono131 mono132 mono133
+			} else {
+				printf("Possible values are: %g , %g, or %g\n", MONO_LPM_COARSE, MONO_LPM_MED, MONO_LPM_FINE)
+				printf("value for grating is : %g\n", MONO_LPM)
+			        printf(" Diffraction order is: %g\n", MONO_M)
+				eprint " Update value with sgm command"
+			}
+       
+        }else{
+            printf(" Installed gratings: %g %g %g\n", MONO_LPM_COARSE, MONO_LPM_MED, MONO_LPM_FINE)
+            MONO_LPM=getval(" New grating:",MONO_LPM)
+            MONO_M=getval(" Diffraction order:",MONO_M)
+            printf(" New grating is: %g\n", MONO_LPM)
+            printf(" New diffraction order is: %g\n", MONO_M)
+       }
+    }
+}'

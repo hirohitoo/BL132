@@ -1,0 +1,111 @@
+####################################################################################################################################
+#																   #
+# 						Undulator gap motors							   #
+#																   
+# Chad Miller Oct 2012
+# Remote ownership of the gap must be granted before moving.
+####################################################################################################################################
+#############
+#######basic sequence to move gap from terminal command line
+# caput BL13:GapOwnerRequest 2253334094      request ownership of gap
+# caget BL13:GapOwnerNode
+# caget BL13:GapOwnerRequestNode  
+# 		"Node" and "NodeRequest" are equal as BL130LX if ownership is granted
+# caget BL13:GapOwnerState
+# caget BL13:Gap
+# caput BL13:GapRequest 106
+# caput BL13:GapOwnerRequest 0		give up ownership
+##################################################################
+
+global IP_DECIMAL
+local gap_val
+
+# bl130lx.slac.stanford.edu 
+# 134.79.38.78
+# 2253334094
+# bl130lx1.slac.stanford.edu 
+# 134.79.38.26
+# 2253334042
+# to request ownership epics needs the decimal version of the IP address
+#IP_DECIMAL = 2253334094
+IP_DECIMAL = 2253334042
+
+# request ownership of gap
+def gaprequest '{
+	epics_put("BL13:GapOwnerRequest", IP_DECIMAL)
+	while (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+		print "waiting for gap ownership to be granted\n"
+		sleep(5)
+	} 
+	if (epics_get("BL13:GapOwnerNode") == "BL130LX") {
+		print "-----------ownership granted--------------\n"
+		return
+	}
+}'
+
+def gaprelease '{
+	epics_put("BL13:GapOwnerRequest", 0)
+	sleep(1)
+	if (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+		print "-----------ownership released--------------\n"
+		return
+	}
+}'
+
+def gapmot_cmd(mne, key, p1) '{
+	# read position of macro motor
+	# if (mne != gap) return
+	# printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+        if (key == "position") {
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1) 
+    		if(mne == gap) { 
+			#print "epics_get for gap called"
+			gap_val = epics_get("BL13:Gap.VAL")
+			return(gap_val)
+		}
+		return
+    	}
+
+        # move macro motor
+        if (key =="start_one") {
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+    		if (mne == gap) {
+			GapOwnerNode = epics_get("BL13:GapOwnerNode")
+			GapOwnerRequestNode = epics_get("BL13:GapOwnerRequestNode")
+			GapOwnerState=epics_get("BL13:GapOwnerState") 
+                        #print "Node is " GapOwnerNode
+			#print "Request Node is " GapOwnerRequestNode
+    			#if (GapOwnerRequestNode == GapOwnerRequestNode) {
+                        if (GapOwnerState == "Remote") {
+
+				gap_val = epics_get("BL13:Gap.VAL")
+				if (fabs(p1 - gap_val)>0.05){  # SJL changed from 0.011 to 0.05 on 20240720, to 0.02 on 20240721
+					epics_put("BL13:GapRequest", p1)
+    					sleep(1)   #optional
+				}
+			} 
+                        if (GapOwnerState != "Remote") {
+			#if (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+				p "BL13 does not have gap ownership"
+			}
+    		}
+		return
+	}
+
+
+
+    	# must return status
+     	if(key == "get_status") {
+		local mot_stat
+		# this should return 0 if motor is not moving
+		# 		     2 if motor is moving
+		#		     add bits 3, 4 (numbers 4, 8) to emulate hard limits
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+		mot_stat = epics_get("BL13:GapStatus")
+		#print "GapReady returned", mot_stat
+		if (mot_stat == "Stopped")
+			return 0
+		else
+			return 2	
+	}
+}'
