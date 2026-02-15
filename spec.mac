@@ -1,12 +1,776 @@
-qdo ~/bl132.mac
-qdo ~/grating.mac
-qdo ~/gratingchange.mac
-qdo ~/gapmotorBL13.mac
-qdo ~/EPUmotorBL13.mac
-qdo ~/cdw.mac
+#old FY25 values
+#MONO132_300LPM_PARAM1= 0.14728434293232845
+#MONO132_300LPM_PARAM2= 11.651400000000002
+#MONO132_600LPM_PARAM1= 0.2942367777479506
+#MONO132_600LPM_PARAM2= 10.977799999999998
+#MONO132_1100LPM_PARAM1= 0.5434569589044308
+#MONO132_1100LPM_PARAM2= 10.929200000000002
 
-def end_mac '{
-save_bl132
+#MONO132_300LPM_PARAM1= 0.1467562
+#MONO132_300LPM_PARAM1=0.1346813
+#MONO132_300LPM_PARAM2= 10.9
+#MONO132_600LPM_PARAM1= 0.2938125
+#MONO132_600LPM_PARAM2= 10.7
+#MONO132_1100LPM_PARAM1= 0.541119
+#MONO132_1100LPM_PARAM2= 11.232
+
+#MONO132_300LPM_PARAM1= 0.1485662
+#MONO132_300LPM_PARAM2= 10.4755
+MONO132_300LPM_PARAM1= 0.146614
+MONO132_300LPM_PARAM2= 10.57024
+MONO132_600LPM_PARAM1= 0.2955856
+MONO132_600LPM_PARAM2= 10.3878
+MONO132_1100LPM_PARAM1= 0.542941
+MONO132_1100LPM_PARAM2= 10.972
+
+def mono132param '{ 
+epics_put("SPEC130:mono132_300_1", MONO132_300LPM_PARAM1)
+epics_put("SPEC130:mono132_300_2", MONO132_300LPM_PARAM2)
+epics_put("SPEC130:mono132_600_1", MONO132_600LPM_PARAM1)
+epics_put("SPEC130:mono132_600_2", MONO132_600LPM_PARAM2)
+epics_put("SPEC130:mono132_1100_1", MONO132_1100LPM_PARAM1)
+epics_put("SPEC130:mono132_1100_2", MONO132_1100LPM_PARAM2)
+}'
+
+def cdw '{
+cd /data/b_ogasawara/bl13-0
+}'
+####################################################################################################################################
+#																   #
+# 						Undulator gap motors							   #
+#																   
+# Chad Miller Oct 2012
+# Remote ownership of the gap must be granted before moving.
+####################################################################################################################################
+#############
+#######basic sequence to move gap from terminal command line
+# caput BL13:GapOwnerRequest 2253334094      request ownership of gap
+# caget BL13:GapOwnerNode
+# caget BL13:GapOwnerRequestNode  
+# 		"Node" and "NodeRequest" are equal as BL130LX if ownership is granted
+# caget BL13:GapOwnerState
+# caget BL13:Gap
+# caput BL13:GapRequest 106
+# caput BL13:GapOwnerRequest 0		give up ownership
+##################################################################
+
+global IP_DECIMAL
+local gap_val
+
+# bl130lx.slac.stanford.edu 
+# 134.79.38.78
+# 2253334094
+# bl130lx1.slac.stanford.edu 
+# 134.79.38.26
+# 2253334042
+# to request ownership epics needs the decimal version of the IP address
+IP_DECIMAL = 2253334094
+#IP_DECIMAL = 2253334042
+
+# request ownership of gap
+def gaprequest '{
+	epics_put("BL13:GapOwnerRequest", IP_DECIMAL)
+	while (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+		print "waiting for gap ownership to be granted\n"
+		sleep(5)
+	} 
+	if (epics_get("BL13:GapOwnerNode") == "BL130LX") {
+		print "-----------ownership granted--------------\n"
+		return
+	}
+}'
+
+def gaprelease '{
+	epics_put("BL13:GapOwnerRequest", 0)
+	sleep(1)
+	if (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+		print "-----------ownership released--------------\n"
+		return
+	}
+}'
+
+def gapmot_cmd(mne, key, p1) '{
+	# read position of macro motor
+	# if (mne != gap) return
+	# printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+        if (key == "position") {
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1) 
+    		if(mne == gap) { 
+			#print "epics_get for gap called"
+			gap_val = epics_get("BL13:Gap.VAL")
+			sleep(1)
+                        return(gap_val)
+		}
+		return
+    	}
+
+        # move macro motor
+        if (key =="start_one") {
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+    		if (mne == gap) {
+			GapOwnerNode = epics_get("BL13:GapOwnerNode")
+			GapOwnerRequestNode = epics_get("BL13:GapOwnerRequestNode")
+			GapOwnerState=epics_get("BL13:GapOwnerState") 
+                        #print "Node is " GapOwnerNode
+			#print "Request Node is " GapOwnerRequestNode
+    			#if (GapOwnerRequestNode == GapOwnerRequestNode) {
+                        if (GapOwnerState == "Remote") {
+
+				gap_val = epics_get("BL13:Gap.VAL")
+				if (fabs(p1 - gap_val)>0.05){  # SJL changed from 0.011 to 0.05 on 20240720, to 0.02 on 20240721
+					epics_put("BL13:GapRequest", p1)
+    					sleep(1)   #optional
+				}
+			} 
+                        if (GapOwnerState != "Remote") {
+			#if (epics_get("BL13:GapOwnerNode") != "BL130LX") {
+				p "BL13 does not have gap ownership"
+			}
+    		}
+		return
+	}
+
+
+
+    	# must return status
+     	if(key == "get_status") {
+		local mot_stat
+		# this should return 0 if motor is not moving
+		# 		     2 if motor is moving
+		#		     add bits 3, 4 (numbers 4, 8) to emulate hard limits
+		#printf("gapmot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+		mot_stat = epics_get("BL13:GapStatus")
+		#print "GapReady returned", mot_stat
+		if (mot_stat == "Stopped")
+			return 0
+		else
+			return 2	
+	}
+}'
+####################################################################################################################################
+#																   #
+# 						Undulator gap motors							   #
+#																   
+# Chad Miller Oct 2012
+# Remote ownership of the EPU must be granted before moving.
+####################################################################################################################################
+#############
+#######basic sequence to move EPU Phase from terminal command line
+# caput BL13:EPUOwnerRequest 2253334094      request ownership of EPU
+# caget BL13:EPUOwnerNode
+# caget BL13:EPUOwnerRequestNode  
+# 		"Node" and "NodeRequest" are equal as BL130LX if ownership is granted
+# caget BL13:EPUOwnerState
+# caget BL13:EPUPhase
+# caput BL13:EPUPhaseRequest 0.5
+# caput BL13:EPUOwnerRequest 0		give up ownership
+##################################################################
+
+global IP_DECIMAL
+local epu_val
+
+# bl13lx.slac.stanford.edu 
+# 134.79.38.78 2253334094
+# bl13lx1.slac.stanford.edu 
+# 134.79.38.26
+# 2253334042
+# to request ownership epics needs the decimal version of the IP address
+IP_DECIMAL = 2253334094
+#IP_DECIMAL = 2253334042
+
+# request ownership of EPU
+def epurequest '{
+	epics_put("BL13:EPUOwnerRequest", IP_DECIMAL)
+	while (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+		print "waiting for EPU ownership to be granted\n"
+		sleep(5)
+	} 
+	if (epics_get("BL13:EPUOwnerNode") == "BL130LX") {
+		print "-----------ownership granted--------------\n"
+		return
+	}
+}'
+
+def epurelease '{
+	epics_put("BL13:EPUOwnerRequest", 0)
+	sleep(1)
+	if (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+		print "-----------ownership released--------------\n"
+		return
+	}
+}'
+
+def EPUmot_cmd(mne, key, p1) '{
+	# read position of macro motor
+	# printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+        if (key == "position") {
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1) 
+    		if(mne == epu) { 
+			#print "epics_get for EPU called"
+			epu_val = epics_get("BL13:EPUPhase.VAL")
+			sleep(1)
+                        return(epu_val)
+		}
+    	}
+
+        # move macro motor
+        if (key =="start_one") {
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+    		if (mne == epu) {
+			EPUOwnerNode = epics_get("BL13:EPUOwnerNode")
+			EPUOwnerRequestNode = epics_get("BL13:EPUOwnerRequestNode")
+			EPUOwnerState = epics_get("BL13:EPUOwnerState")
+                        #print "Node is " EPUOwnerNode
+			#print "Request Node is " EPUOwnerRequestNode
+    			#if (EPUOwnerRequestNode == EPUOwnerRequestNode) {
+                        if (A[gap] < 39){
+                                p "Open gap more to move EPU"
+                                return}
+                        if (EPUOwnerState == "Remote"){
+				epics_put("BL13:EPUPhaseRequest", p1)
+    				sleep(1)   #optional
+			} 
+			#if (epics_get("BL13:EPUOwnerNode") != "BL130LX") {
+                        if (EPUOwnerState != "Remote"){
+				p "BL13 does not have EPU ownership"
+			}
+    		}
+		return
+	}
+
+    	# must return status
+     	if(key == "get_status") {
+		local mot_stat
+		# this should return 0 if motor is not moving
+		# 		     2 if motor is moving
+		#		     add bits 3, 4 (numbers 4, 8) to emulate hard limits
+		#printf("epumot_cmd was called with: mne=%s, key=%s, p1=%d\n", mne, key, p1)
+		mot_stat = epics_get("BL13:EPUPhaseStatus")
+		#print "EPU Phase Ready returned", mot_stat
+		if (mot_stat == "Stopped")
+			return 0
+		else
+			return 2	
+	}
+}'
+#################### mono132.mac ###############
+# macro definition for BL13-2 sgm monochromator
+# at this beamline, energy calibration is done by determining the sgmpitch 
+# position for two known energies. Then a linear fit is made to determine two parameters
+# 
+#  sgmpitch = PARAM2 + PARAM1*wavelength
+#  wavelength = (sgmpitch - PARAM2)/PARAM1
+#  
+#  wavelength in Angstroms
+# 
+# parameter files in grating_parameter_file.mac
+# 
+#
+# Oct 17 2012
+# Chad Miller
+
+# define global variables
+# the values for these are set in the grating_parameter_file.mac
+global MONO_LPM_COARSE, MONO_LPM_MED, MONO_LPM_FINE, MONO_LPM     	# grating lines/mm
+global MONO132_300LPM_PARAM1, MONO132_300LPM_PARAM2					# params for 300 LPM
+global MONO132_600LPM_PARAM1, MONO132_600LPM_PARAM2					# params for 600 LPM
+global MONO132_1100LPM_PARAM1, MONO132_1100LPM_PARAM2				# params for 1100 LPM			
+global DIFF_ORDER
+DIFF_ORDER=1
+# paramter for diffraciton order
+local _result
+local _previous
+
+def monomot132_config(mne, type, unit, module, chan) '{
+      #print "call to mono_config", mne, type
+      if (type == "mot")
+              return "sgmpit"
+}'
+###################################################################################
+def _sgmpit_from_mono132(monopos)'{
+	_previous = A[sgmpit]
+        #monopos=monopos*DIFF_ORDER
+    if (MONO_LPM == MONO_LPM_COARSE) { 
+		# using MONO132_300LPM_PARAM1 and MONO132_300LPM_PARAM2
+		_result = MONO132_300LPM_PARAM2 + MONO132_300LPM_PARAM1*(_HC/monopos)
+	}
+	if (MONO_LPM == MONO_LPM_MED) { 
+		# using MONO132_600LPM_PARAM1 and MONO132_600LPM_PARAM2
+		_result = MONO132_600LPM_PARAM2 + MONO132_600LPM_PARAM1*(_HC/monopos)
+	}
+	if (MONO_LPM == MONO_LPM_FINE) {
+		# using MONO132_1100LPM_PARAM1 and MONO132_1100LPM_PARAM2
+		_result =  MONO132_1100LPM_PARAM2 + MONO132_1100LPM_PARAM1*(_HC/monopos)
+	}
+	return _result
+}'
+
+###################################################################################
+def _mono132_from_sgmpit(gratingpos)'{
+	_previous = A[mono132]
+    	if (MONO_LPM == MONO_LPM_COARSE) { 
+		# using MONO132_300LPM_PARAM1 and MONO132_300LPM_PARAM2
+		_result = _HC/((gratingpos - MONO132_300LPM_PARAM2)/MONO132_300LPM_PARAM1)
+	}
+	if (MONO_LPM == MONO_LPM_MED) { 
+		# using MONO132_600LPM_PARAM1 and MONO132_600LPM_PARAM2
+		_result =  _HC/((gratingpos - MONO132_600LPM_PARAM2)/MONO132_600LPM_PARAM1)
+	}
+	if (MONO_LPM == MONO_LPM_FINE) {
+		# using MONO132_1100LPM_PARAM1 and MONO132_1100LPM_PARAM2
+		_result =   _HC/((gratingpos - MONO132_1100LPM_PARAM2)/MONO132_1100LPM_PARAM1)
+	}
+	#return _result*DIFF_ORDER
+        return _result
+}'
+######
+def monomot132_calc(mne, mode) '{
+      #print "call to mono_calc", motor_mne(mne), mode
+      if (mode == 0){
+	    if (mne == mono132) { # set mono based on sgmpit
+        	A[mne] = _mono132_from_sgmpit(A[sgmpit])
+            }
+     }else{
+            if (mne == sgmpit) { # set sgmpit based on mono132
+            	A[mne] = _sgmpit_from_mono132(A[mono132])
+         }
+      }
+      
+}'
+######
+def _assign_mono ''
+
+#######################
+# grating parameter file loaded from BL13-0main.mac
+#######################
+
+def set_diffraction_order '{
+
+if ($1<1) {
+DIFF_ORDER=1
+}
+else {
+DIFF_ORDER=int($1)
+}
+if ($1>3) {
+DIFF_ORDER=1
+}
+else {
+DIFF_ORDER=int($1)
+}
+
+}'
+
+global  P132_GAP_V_EPUPhase = 0
+global  P132_GAP_H_EPUPhase = -0.5
+global  P132_GAP_C_EPUPhase = -0.375
+global  P132_GAP_V_PARAM0 = -2.7497
+global  P132_GAP_V_PARAM1 = 0.10996
+global  P132_GAP_V_PARAM2 = -1.4187E-4
+global  P132_GAP_V_PARAM3 = 7.4522E-8
+global P132_GAP_H_PARAM0 = 6.7299
+global P132_GAP_H_PARAM1 = 0.099328
+global P132_GAP_H_PARAM2 = -1.1419E-4
+global P132_GAP_H_PARAM3 = 6.1741E-8
+global P132_GAP_C_PARAM0 = 3.1123
+global P132_GAP_C_PARAM1 = 0.095783
+global P132_GAP_C_PARAM2 = -1.1839E-4
+global P132_GAP_C_PARAM3 = 6.45E-8
+
+def m1hor2opt '{
+plotselect n1c7
+dscan m1hor_2 -1 1 40 1
+umv m1hor_2 pl_CFWHM
+}'
+
+def go_LEG '{
+umv gap 50
+zero_1313m3hor
+umv sgmensw 1.9
+umv exsv_2 1.9
+open_m0slts
+umv sgmhorz 36.73
+sgm grating 300
+#epics_put("SPEC130:mono132_300_1",MONO132_300LPM_PARAM1)
+#epics_put("SPEC130:mono132_300_2",MONO132_300LPM_PARAM2)
+set_lm mono132 125 498.5
+umv m0pit -0.521
+umv m1hor_2 -1.28
+umv mono132 350
+umv gap gap_from_mono132(350)
+m1opt n1c3
+m0opt n1c4
+mono132opt n1c5
+m1opt n1c5
+m0opt n1c5
+opt_m0slts
+if (S[n1c7]>500){
+  m1hor2opt
+}
 } '
 
-load_bl132
+def go_MEG '{
+umv gap 50
+zero_1313m3hor
+umv sgmensw 1.9
+umv exsv_2 1.9
+open_m0slts
+umv sgmhorz 101
+sgm grating 600
+#epics_put("SPEC130:mono132_600_1",MONO132_600LPM_PARAM1)
+#epics_put("SPEC130:mono132_600_2",MONO132_600LPM_PARAM2)
+set_lm mono132 250 997
+umv m0pit -0.555
+umv m1hor_2 -1.44
+umv mono132 600
+umv gap gap_from_mono132(600)
+m1opt n1c3
+m0opt n1c4
+mono132opt n1c5
+m1opt n1c5
+m0opt n1c5
+opt_m0slts
+if(S[n1c7]>500){
+  m1hor2opt
+}
+} '
+# gap 25 epu 0 mono132 ~490eV smgpit 17.8
+
+def go_HEG '{
+umv gap 50
+zero_1313m3hor
+umv sgmensw 1.9
+umv exsv_2 1.9
+open_m0slts
+umv sgmhorz 165.27
+set_lm mono132 460 1824
+sgm grating 1100
+#epics_put("SPEC130:mono132_1100_1",MONO132_1100LPM_PARAM1)
+#epics_put("SPEC130:mono132_1100_2",MONO132_1100LPM_PARAM2)
+umv m0pit -0.425057
+umv m1hor_2 -0.48
+umv mono132 900
+umv gap gap_from_mono132(900)
+m1opt n1c3
+m0opt n1c4
+mono132opt n1c5
+m1opt n1c5
+m0opt n1c5
+opt_m0slts
+if(S[n1c7]>500){
+  m1hor2opt
+}
+} '
+
+def gap_from_mono132(inp)'{
+#inp=doubl
+#inp=inp/1000
+inp1=fabs(A[EPU])/0.5
+#p inp1
+if( inp1 > 0.9){
+calc_gap0= P132_GAP_H_PARAM1 
+calc_gap1=  P132_GAP_H_PARAM2 *pow(inp,1)
+calc_gap2=  P132_GAP_H_PARAM3 *pow(inp,2)
+calc_gap3=  P132_GAP_H_PARAM4*pow(inp,3)
+}
+else if  (inp1 > 0.3){
+calc_gap0= P132_GAP_C_PARAM0
+calc_gap1= P132_GAP_C_PARAM1 * pow(inp,1)
+calc_gap2= P132_GAP_C_PARAM2 * pow(inp,2)
+calc_gap3= P132_GAP_C_PARAM3 * pow(inp,3)
+}
+else {
+calc_gap0= P132_GAP_V_PARAM0
+calc_gap1= P132_GAP_V_PARAM1 * pow(inp,1)
+calc_gap2= P132_GAP_V_PARAM2 * pow(inp,2)
+calc_gap3= P132_GAP_V_PARAM3 * pow(inp,3)
+}
+
+calc_gap= calc_gap0 +calc_gap1 +calc_gap2 + calc_gap3
+return(calc_gap)
+}'
+
+def zero_1313m3hor'{
+umv m3horz 0
+}'
+cd /data/b_ogasawara/bl13-0
+qdo user.mac
+
+def cts '{
+	cdef("cleanup_once", "show_cnts; user_ct;", "ct")
+	waitmove
+	user_prect
+	count_em $*
+	waitcount
+	cdef("cleanup_once", "", "ct", "delete")
+	#show_cnts
+	user_ct
+}'
+
+def chk_boowc'{
+	Boo=1
+	while(Boo>0)
+		{
+		BWC=epics_get("BOO-WC:DanDC")
+		#print(BWC)
+		if(BWC > 55) {Boo=1}
+		else{break}
+	print(BWC)
+        print("sleeping")
+	sleep(1)
+        }
+	print(BWC)
+    	print("awake")
+	
+}'
+
+def wait_inject'{
+ if(BWC > 55) {break}
+    Boo=1
+    while(Boo>0)
+        {
+        if (epics_get("SPEAR:InjectState") =="No Injection"){
+		Boo=1}
+        else{
+Boo=0}   
+     print(Boo)
+     print("sleeping")
+sleep(1)
+        }
+    print("waking up")
+}'
+
+
+def chk_injection'{
+        inject=epics_get("SPEAR:InjectState")
+        if (inject > 0) {
+	print("injeciton")
+        sleep(1)
+        }
+        else {break}
+}'
+
+def chk_spear'{
+        inject=epics_get("SPEAR:State")
+        if (inject > 0) {
+        print("no beam to users")
+        sleep(1)
+	}
+	else {break}
+}'
+
+def chk_zom'{
+        zom=S[zom] #need to check
+        if (zom < 1000) {
+	print("no pink beam")
+        sleep(1)
+        }
+	else {break}
+}'
+
+def post_ctrlc'{
+	SCAN_D_INFO=encode("json",0,"idle",0)
+}'
+
+def chk_macro'{
+check_file="check_macro "+$1
+unix(check_file)
+check_macro
+)'
+
+
+def Fheader '{
+fprintf(DATAFILE, "#C MONO %s %s %s %s %s %s\n",epics_get("SPEC130:mono132_300_1"),epics_get("SPEC130:mono132_300_2"),epics_get("SPEC130:mono132_600_1"),epics_get("SPEC130:mono132_600_2"),epics_get("SPEC130:mono132_1100_1"),epics_get("SPEC130:mono132_1100_2"))
+fprintf(DATAFILE, "#C DSC %s %s %s %s\n","NaN","NaN","NaN","NaN")}'
+
+def x_qdo '{
+comment "Job " $1 " was submitted." 
+epics_pu("SPEC130:CNTL:jobname",$1)
+print “next scan number is”,SCAN_N
+qdo $1
+}'
+
+def chk_skip '{if (epics_get("SPEC130:skip_SV") ==0){
+		break}}'
+
+def chk_stop '{if (epics_get("SPEC130:stop_SV") ==0){
+		exit}}'
+
+
+def darkscan '{
+epics_put("SPEC2:message","Dark scan")
+m0bot_org=A[m0bot]
+umv m0bot -1
+loopscan 100
+umv m0bot m0bot_org
+}'
+
+def open_m0slts '{
+umv m0bot 2.4
+umv m0top 2.4
+umv m0srl 2.4
+umv m0spr 2.4
+} '
+
+def opt_m0slts '{
+optchan=$1
+if($1 == 0){
+optchan="n1c5"
+}
+plotselect optchan
+
+open_m0slts
+ascan m0bot 2.4 -2 44 0.5
+P132_m0bot0=pl_CFWHM
+P132_m0bot1=pl_CFWHM+0.3
+open_m0slts
+ascan m0top 2.4 -2 44 0.5
+P132_m0top0=pl_CFWHM
+P132_m0top1=pl_CFWHM+0.3
+open_m0slts
+ascan m0srl 2.4 -2 44 0.5
+P132_m0srl0=pl_CFWHM
+P132_m0srl1=pl_CFWHM+0.6
+open_m0slts
+ascan m0spr 2.4 -2 44 0.5
+P132_m0spr0=pl_CFWHM
+P132_m0spr1=pl_CFWHM+0.6
+p "m0bot 0-1",P132_m0bot0,P132_m0bot1
+p "m0top 0-1",P132_m0top0,P132_m0top1
+p "m0srl 0-1",P132_m0srl0,P132_m0srl1
+p "m0spr 0-1",P132_m0spr0,P132_m0spr1
+umv m0bot P132_m0bot1
+umv m0top P132_m0top1
+umv m0srl P132_m0srl1
+umv m0spr P132_m0spr1
+} '
+
+
+def m1opt  '{
+local st
+local sp
+local width
+local moni
+#print $1
+#if($1 == 0 || fabs($1)>301){
+#width=100
+#}
+#else
+#{
+#width=fabs($1)
+#}
+st =-100
+sp =100
+optchan=$1
+#if($2 == 0){
+#optchan="n1c3"
+#}
+plotselect optchan
+dscan m1pit st sp 100 0.5
+umv m1pit pl_xMAX
+} '
+
+
+def mono132opt '{
+local st
+local sp
+local width
+local moni
+#if($1 ==0 || fabs($1)>51){
+#width = 100
+#}
+#else
+#{
+#width=fabs($1)
+#}
+st=-100
+sp=100
+optchan=$1
+#if($2==0){
+#optchan="n1c5"
+#}
+plotselect optchan
+dscan mono132 st sp 100 0.5
+umv mono132 pl_xMAX
+umvr mono132 A[mono132]/52
+} '
+
+def m1vertopt '{
+local st
+local sp
+local width
+local moni
+width=0.2
+st=(-1)*width
+sp=width
+plotselect $2
+dscan m1vert st sp 40 5
+umv m1vert pl_xMAX 
+} '
+
+def m0opt '{
+local st
+local sp
+local width
+local moni
+st=-0.2
+sp=0.2
+optchan=$1
+plotselect optchan
+dscan m0pit st sp 41 0.5
+umv m0pit pl_xMAX
+}'
+
+def bl132 '{
+if ($# <1){
+eprint "Current grating is: " MONO_LPM
+exit
+}
+if ("$1" == "grating"){
+   if($# ==2){
+       if ($2==MONO_LPM_COARSE){
+           printf(" Change grating to: %g\n", $2)
+           go_LEG
+       }
+       if ($2==MONO_LPM_MED){
+           printf(" Change grating to: %g\n", $2)
+           go_MEG
+       }
+       if ($2==MONO_LPM_FINE){
+           printf(" Change grating to: %g\n", $2)
+           go_HEG
+       } 
+    }else{
+       printf(" Pass")
+    }
+  }
+}'
+
+# Change ca_pend_io() for undualtor PVs 02/15/26 H.O.
+# SPEC defalut 0.5 --> 0.7 --> 1.0"
+epics_par("BL13:GapStatus","timeout","1.0")
+epics_par("BL13:Gap.VAL","timeout","1.0")
+epics_par("BL13:EPUPhaseStatus","timeout","1.0")
+epics_par("BL13:EPUPhase.VAL","timeout","1.0")
+
+print("")
+print("   How to START ")
+print(" bl132 grating 300/600/1100")
+print("")
+print("   Detectors ")
+print("  n1c1 = M0")
+print("  n1c2 = M1")
+print("  n1c3 = ENTRANCE SLIT")
+print("  n1c4 = GRATING")
+print("  n1c5 = EXIT SLIT")
+print("  n1c6 = 13-2 Io mesh")
+print("  n1c7 = 13-2 Interaction point")
+zero_1313m3hor
+#umv m1bend -3
+#umv m1vert 0
+umv m1vert 0.55
+umv m1bend 1.5
+umv sgmensz 87.5
+_sleep=0.2
+#setscans
+#setplot
